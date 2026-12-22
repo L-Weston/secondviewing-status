@@ -113,8 +113,36 @@ export function App() {
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Minimal Header — non-sticky on desktop */}
       <header className="sticky top-0 z-40 h-13 border-b border-[var(--border-soft)] bg-white/85 backdrop-blur-xl sm:h-14 lg:static lg:bg-[var(--bg-canvas)] lg:backdrop-blur-none dark:bg-[#000000]/85 lg:dark:bg-[var(--bg-canvas)]">
-        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-3 px-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <img
+              src="/logo-icon.png"
+              alt="Second Viewing"
+              className="h-6 w-6 shrink-0 rounded-md object-contain shadow-xs"
+            />
+            <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[15px]">
+              Second Viewing
+            </span>
+            <span
+              className="hidden h-3.5 w-px shrink-0 bg-[var(--border-hairline)] sm:block"
+              aria-hidden="true"
+            />
+            <span className="hidden shrink-0 text-[13px] font-medium text-[var(--text-secondary)] sm:inline sm:text-[14px]">
+              System Status
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a
+              href="https://secondviewing.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
+            >
+              <span>secondviewing.com</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
@@ -124,39 +152,11 @@ export function App() {
             >
               <Menu className="h-[18px] w-[18px]" />
             </button>
-
-            <div className="flex min-w-0 items-center gap-2">
-              <img
-                src="/logo-icon.png"
-                alt="Second Viewing"
-                className="h-6 w-6 shrink-0 rounded-md object-contain shadow-xs"
-              />
-              <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[15px]">
-                Second Viewing
-              </span>
-              <span
-                className="hidden h-3.5 w-px shrink-0 bg-[var(--border-hairline)] sm:block"
-                aria-hidden="true"
-              />
-              <span className="hidden shrink-0 text-[13px] font-medium text-[var(--text-secondary)] sm:inline sm:text-[14px]">
-                System Status
-              </span>
-            </div>
           </div>
-
-          <a
-            href="https://secondviewing.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
-          >
-            <span>secondviewing.com</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
         </div>
       </header>
 
-      {/* Slide-out Side Navigation Panel (mobile + desktop) */}
+      {/* Slide-out Side Navigation Panel (mobile + desktop, from right) */}
       <div
         className={`fixed inset-0 z-50 ${
           menuOpen ? 'pointer-events-auto' : 'pointer-events-none'
@@ -174,8 +174,8 @@ export function App() {
         />
 
         <aside
-          className={`fixed inset-y-0 left-0 flex w-[min(300px,84vw)] flex-col border-r border-[var(--border-soft)] bg-[var(--bg-canvas)] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
-            menuOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`fixed inset-y-0 right-0 flex w-[min(300px,84vw)] flex-col border-l border-[var(--border-soft)] bg-[var(--bg-canvas)] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+            menuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           <div className="flex h-13 shrink-0 items-center justify-between border-b border-[var(--border-soft)] px-4 sm:h-14">
@@ -279,7 +279,7 @@ export function App() {
         </aside>
       </div>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
         {/* Overall Status Summary */}
         <section className="pb-8 sm:pb-10">
           <p className="text-[13px] font-medium text-[var(--text-secondary)]">
@@ -428,7 +428,7 @@ export function App() {
 
       {/* Minimal Footer matching updates.secondviewing.com */}
       <footer className="border-t border-[var(--border-soft)] bg-[var(--bg-subtle)]">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 px-5 py-7 text-center text-[12px] text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-6 sm:py-6 sm:text-left">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-5 py-7 text-center text-[12px] text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-6 sm:py-6 sm:text-left lg:px-8">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:order-2">
             <a
               href="https://secondviewing.com"
