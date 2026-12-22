@@ -1,0 +1,12 @@
+name = "secondviewing-status-checker"
+main = "src/index.ts"
+compatibility_date = "2025-12-10"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[kv_namespaces]]
+binding = "STATUS_KV"
+# Create with: npx wrangler kv namespace create STATUS_KV
+# Then paste the returned id below:
+id = "e3d656e351734fa5b6246afceae34397"

@@ -1,0 +1,467 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  ChevronDown,
+  Menu,
+  X,
+} from 'lucide-react';
+import {
+  INITIAL_STATUS,
+  STATE_META,
+  getOverallState,
+  type ServiceState,
+} from './data/status';
+
+function OverallIcon({ state }: { state: ServiceState }) {
+  if (state === 'outage') {
+    return <XCircle className="h-6 w-6 shrink-0 text-[#ff3b30] dark:text-[#ff453a]" />;
+  }
+  if (state === 'degraded') {
+    return <AlertTriangle className="h-6 w-6 shrink-0 text-[#ff9500] dark:text-[#ff9f0a]" />;
+  }
+  return <CheckCircle2 className="h-6 w-6 shrink-0 text-[#34c759] dark:text-[#30d158]" />;
+}
+
+const OVERALL_COPY: Record<ServiceState, { title: string; subtitle: string }> = {
+  operational: {
+    title: 'All Systems Operational',
+    subtitle: 'Every Second Viewing service is running normally.',
+  },
+  degraded: {
+    title: 'Partial Service Degradation',
+    subtitle: 'Some features may be slower than usual while we investigate.',
+  },
+  outage: {
+    title: 'Service Disruption',
+    subtitle: 'One or more services are currently unavailable. We’re working on a fix.',
+  },
+  unknown: {
+    title: 'Checking Systems',
+    subtitle: 'Status data is being collected automatically every 5 minutes.',
+  },
+};
+
+function formatLocalTimestamp(iso?: string, fallback?: string): string {
+  if (!iso) return fallback ?? '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return fallback ?? '';
+  return date.toLocaleString(undefined, {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+}
+
+export function App() {
+  const [status, setStatus] = useState(INITIAL_STATUS);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [incidentsOpen, setIncidentsOpen] = useState(true);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Poll live status feed every 60s when VITE_STATUS_API_URL is configured
+  useEffect(() => {
+    const apiUrl = import.meta.env.VITE_STATUS_API_URL as string | undefined;
+    if (!apiUrl) return;
+
+    let cancelled = false;
+    const loadStatus = async () => {
+      try {
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data?.services)) {
+          setStatus(data);
+        }
+      } catch {
+        // Keep displaying the last known status
+      }
+    };
+
+    loadStatus();
+    const interval = window.setInterval(loadStatus, 60_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
+  const overallState = getOverallState(status.services);
+  const overallCopy = OVERALL_COPY[overallState];
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Minimal Header — non-sticky on desktop */}
+      <header className="sticky top-0 z-40 h-13 border-b border-[var(--border-soft)] bg-white/85 backdrop-blur-xl sm:h-14 lg:static lg:bg-[var(--bg-canvas)] lg:backdrop-blur-none dark:bg-[#000000]/85 lg:dark:bg-[var(--bg-canvas)]">
+        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-3 px-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              aria-label="Open menu"
+              title="Menu"
+            >
+              <Menu className="h-[18px] w-[18px]" />
+            </button>
+
+            <div className="flex min-w-0 items-center gap-2">
+              <img
+                src="/logo-icon.png"
+                alt="Second Viewing"
+                className="h-6 w-6 shrink-0 rounded-md object-contain shadow-xs"
+              />
+              <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[15px]">
+                Second Viewing
+              </span>
+              <span
+                className="hidden h-3.5 w-px shrink-0 bg-[var(--border-hairline)] sm:block"
+                aria-hidden="true"
+              />
+              <span className="hidden shrink-0 text-[13px] font-medium text-[var(--text-secondary)] sm:inline sm:text-[14px]">
+                System Status
+              </span>
+            </div>
+          </div>
+
+          <a
+            href="https://secondviewing.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
+          >
+            <span>secondviewing.com</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </header>
+
+      {/* Slide-out Side Navigation Panel (mobile + desktop) */}
+      <div
+        className={`fixed inset-0 z-50 ${
+          menuOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!menuOpen}
+        aria-label="Second Viewing navigation"
+      >
+        <div
+          className={`fixed inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+            menuOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setMenuOpen(false)}
+        />
+
+        <aside
+          className={`fixed inset-y-0 left-0 flex w-[min(300px,84vw)] flex-col border-r border-[var(--border-soft)] bg-[var(--bg-canvas)] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+            menuOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <div className="flex h-13 shrink-0 items-center justify-between border-b border-[var(--border-soft)] px-4 sm:h-14">
+            <div className="flex items-center gap-2">
+              <img
+                src="/logo-icon.png"
+                alt="Second Viewing"
+                className="h-5 w-5 rounded object-contain"
+              />
+              <span className="text-[14px] font-semibold text-[var(--text-primary)]">
+                Second Viewing
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              tabIndex={menuOpen ? 0 : -1}
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              aria-label="Close menu"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-y-auto px-3 py-5" aria-label="Site links">
+            <p className="px-3 text-[11px] font-semibold tracking-[0.04em] text-[var(--text-secondary)] uppercase">
+              Pages
+            </p>
+            <ul className="mt-2 space-y-1">
+              <li>
+                <a
+                  href="https://secondviewing.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
+                >
+                  <span>Second Viewing</span>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--text-secondary)]" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://updates.secondviewing.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
+                >
+                  <span>Updates &amp; Release Notes</span>
+                  <ArrowUpRight className="h-4 w-4 text-[var(--text-secondary)]" />
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  tabIndex={menuOpen ? 0 : -1}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-xl bg-[var(--bg-subtle)] px-3 py-2.5 text-left text-[15px] font-semibold text-[var(--text-primary)]"
+                >
+                  <span>System Status</span>
+                  <span className="h-2 w-2 rounded-full bg-[#34c759] dark:bg-[#30d158]" />
+                </button>
+              </li>
+            </ul>
+
+            <div className="mt-7 border-t border-[var(--border-soft)] pt-5">
+              <p className="px-3 text-[11px] font-semibold tracking-[0.04em] text-[var(--text-secondary)] uppercase">
+                Legal
+              </p>
+              <ul className="mt-2 space-y-1">
+                <li>
+                  <a
+                    href="https://secondviewing.com/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="block cursor-pointer rounded-xl px-3 py-2 text-[14px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                  >
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://secondviewing.com/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={menuOpen ? 0 : -1}
+                    className="block cursor-pointer rounded-xl px-3 py-2 text-[14px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                  >
+                    Terms of Use
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
+
+          <div className="border-t border-[var(--border-soft)] px-5 py-4 text-[12px] text-[var(--text-secondary)]">
+            Last updated {formatLocalTimestamp((status as { updatedAtISO?: string }).updatedAtISO, status.updatedAt)}
+          </div>
+        </aside>
+      </div>
+
+      <main className="mx-auto w-full max-w-4xl flex-1 px-5 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16">
+        {/* Overall Status Summary */}
+        <section className="pb-8 sm:pb-10">
+          <p className="text-[13px] font-medium text-[var(--text-secondary)]">
+            Updated {formatLocalTimestamp((status as { updatedAtISO?: string }).updatedAtISO, status.updatedAt)}
+          </p>
+          <div className="mt-2.5 flex items-center gap-3">
+            <OverallIcon state={overallState} />
+            <h1 className="text-[26px] leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[36px]">
+              {overallCopy.title}
+            </h1>
+          </div>
+          <p className="mt-2 text-[15px] leading-[1.5] text-[var(--text-secondary)] sm:text-[17px]">
+            {overallCopy.subtitle}
+          </p>
+        </section>
+
+        {/* Services List — calm hairline rows, no heavy boxes */}
+        <section aria-label="Services">
+          <div className="divide-y divide-[var(--border-soft)] border-t border-b border-[var(--border-soft)]">
+            {status.services.map((service) => {
+              const meta = STATE_META[service.state];
+              const isExpanded = expandedId === service.id;
+
+              return (
+                <div key={service.id}>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : service.id)}
+                    className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:opacity-80 active:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:py-5"
+                    aria-expanded={isExpanded}
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`h-2.5 w-2.5 shrink-0 rounded-full ${meta.dotClass}`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate text-[15px] font-medium text-[var(--text-primary)] sm:text-[16px]">
+                        {service.name}
+                      </span>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2.5">
+                      <span className={`text-[13px] font-medium sm:text-[14px] ${meta.textClass}`}>
+                        {meta.label}
+                      </span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-[var(--text-secondary)] transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="pb-5 pl-5.5 sm:pb-6">
+                      <p className="text-[14px] leading-[1.5] text-[var(--text-secondary)] sm:text-[15px]">
+                        {service.description}
+                      </p>
+
+                      {/* 60-day uptime bar */}
+                      <div className="mt-4">
+                        <div className="flex gap-[2px] sm:gap-[3px]" aria-hidden="true">
+                          {service.history.map((day, idx) => (
+                            <span
+                              key={idx}
+                              className={`h-6 flex-1 rounded-[2px] ${
+                                day === 'outage'
+                                  ? 'bg-[#ff3b30] dark:bg-[#ff453a]'
+                                  : day === 'degraded'
+                                    ? 'bg-[#ff9500] dark:bg-[#ff9f0a]'
+                                    : day === 'unknown'
+                                      ? 'bg-[#e5e5ea] dark:bg-[#2c2c2e]'
+                                      : 'bg-[#34c759]/85 dark:bg-[#30d158]/85'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <div className="mt-2 flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
+                          <span>60 days ago</span>
+                          <span className="font-medium text-[var(--text-primary)]">
+                            {service.uptimePercent} uptime
+                            {typeof service.latencyMs === 'number'
+                              ? ` · ${service.latencyMs} ms`
+                              : ''}
+                          </span>
+                          <span>Today</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Recent Incidents — collapsible */}
+        <section className="mt-10 sm:mt-12" aria-label="Recent Incidents">
+          <div className="border-b border-[var(--border-soft)]">
+            <button
+              type="button"
+              onClick={() => setIncidentsOpen((prev) => !prev)}
+              className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:opacity-80 active:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              aria-expanded={incidentsOpen}
+            >
+              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[19px]">
+                Recent Incidents
+              </h2>
+              <ChevronDown
+                className={`h-4 w-4 text-[var(--text-secondary)] transition-transform duration-200 ${
+                  incidentsOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {incidentsOpen && (
+              <div className="pb-6">
+                {status.incidents.length === 0 ? (
+                  <p className="text-[15px] text-[var(--text-secondary)]">
+                    No incidents reported in the last 60 days.
+                  </p>
+                ) : (
+                  <ul className="space-y-4">
+                    {status.incidents.map((incident) => (
+                      <li key={incident.id}>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
+                            {incident.title}
+                          </h3>
+                          <span className="text-[12px] text-[var(--text-secondary)]">
+                            {incident.date}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[14px] leading-[1.5] text-[var(--text-secondary)]">
+                          {incident.summary}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      {/* Minimal Footer matching updates.secondviewing.com */}
+      <footer className="border-t border-[var(--border-soft)] bg-[var(--bg-subtle)]">
+        <div className="mx-auto flex max-w-4xl flex-col items-center gap-3 px-5 py-7 text-center text-[12px] text-[var(--text-secondary)] sm:flex-row sm:justify-between sm:px-6 sm:py-6 sm:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:order-2">
+            <a
+              href="https://secondviewing.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Second Viewing
+            </a>
+            <span className="h-3 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
+            <a
+              href="https://updates.secondviewing.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Updates
+            </a>
+            <span className="h-3 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
+            <a
+              href="https://secondviewing.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Privacy
+            </a>
+          </div>
+          <p className="sm:order-1">© 2026 Second Viewing</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
