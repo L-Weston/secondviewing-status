@@ -118,7 +118,7 @@ export function App() {
             <img
               src="/logo-icon.png"
               alt="Second Viewing"
-              className="h-6 w-6 shrink-0 rounded-md object-contain shadow-xs"
+              className="h-6 w-6 shrink-0 object-contain"
             />
             <span className="truncate text-[14px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[15px]">
               Second Viewing
@@ -183,7 +183,7 @@ export function App() {
               <img
                 src="/logo-icon.png"
                 alt="Second Viewing"
-                className="h-5 w-5 rounded object-contain"
+                className="h-5 w-5 object-contain"
               />
               <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                 Second Viewing
