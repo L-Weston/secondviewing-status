@@ -135,8 +135,6 @@ export function App() {
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href="https://secondviewing.com"
-              target="_blank"
-              rel="noopener noreferrer"
               className="hidden h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] sm:inline-flex"
             >
               <span>secondviewing.com</span>
@@ -208,8 +206,6 @@ export function App() {
               <li>
                 <a
                   href="https://secondviewing.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   tabIndex={menuOpen ? 0 : -1}
                   className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
                 >
@@ -220,8 +216,6 @@ export function App() {
               <li>
                 <a
                   href="https://updates.secondviewing.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   tabIndex={menuOpen ? 0 : -1}
                   className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[15px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
                 >
@@ -250,8 +244,6 @@ export function App() {
                 <li>
                   <a
                     href="https://secondviewing.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     tabIndex={menuOpen ? 0 : -1}
                     className="block cursor-pointer rounded-xl px-3 py-2 text-[14px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                   >
@@ -261,8 +253,6 @@ export function App() {
                 <li>
                   <a
                     href="https://secondviewing.com/terms"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     tabIndex={menuOpen ? 0 : -1}
                     className="block cursor-pointer rounded-xl px-3 py-2 text-[14px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                   >
@@ -432,8 +422,6 @@ export function App() {
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:order-2">
             <a
               href="https://secondviewing.com"
-              target="_blank"
-              rel="noopener noreferrer"
               className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
             >
               Second Viewing
@@ -441,8 +429,6 @@ export function App() {
             <span className="h-3 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
             <a
               href="https://updates.secondviewing.com"
-              target="_blank"
-              rel="noopener noreferrer"
               className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
             >
               Updates
@@ -450,11 +436,16 @@ export function App() {
             <span className="h-3 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
             <a
               href="https://secondviewing.com/privacy"
-              target="_blank"
-              rel="noopener noreferrer"
               className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
             >
               Privacy
+            </a>
+            <span className="h-3 w-px bg-[var(--border-hairline)]" aria-hidden="true" />
+            <a
+              href="https://secondviewing.com/terms"
+              className="cursor-pointer py-1 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Terms
             </a>
           </div>
           <p className="sm:order-1">© 2026 Second Viewing</p>
