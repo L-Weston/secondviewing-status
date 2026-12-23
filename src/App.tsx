@@ -229,7 +229,7 @@ export function App() {
               aria-hidden="true"
             />
             <span className="hidden shrink-0 text-[13px] font-medium text-[var(--text-secondary)] sm:inline sm:text-[14px]">
-              System Status
+              Status
             </span>
           </div>
 
