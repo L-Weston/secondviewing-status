@@ -58,6 +58,107 @@ function formatLocalTimestamp(iso?: string, fallback?: string): string {
   });
 }
 
+function formatHistoryDate(totalDays: number, index: number, referenceIso?: string): string {
+  const base = referenceIso ? new Date(referenceIso) : new Date();
+  const safeBase = Number.isNaN(base.getTime()) ? new Date() : base;
+  const daysAgo = totalDays - 1 - index;
+  const date = new Date(Date.UTC(safeBase.getUTCFullYear(), safeBase.getUTCMonth(), safeBase.getUTCDate() - daysAgo));
+  return date.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function UptimeHistoryBar({
+  history,
+  uptimePercent,
+  latencyMs,
+  updatedAtISO,
+}: {
+  history: ServiceState[];
+  uptimePercent: string;
+  latencyMs?: number | null;
+  updatedAtISO?: string;
+}) {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+
+  const activeIdx = hoveredIdx ?? selectedIdx;
+  const activeState = activeIdx !== null ? history[activeIdx] : null;
+  const activeMeta = activeState ? STATE_META[activeState] : null;
+  const activeDate =
+    activeIdx !== null ? formatHistoryDate(history.length, activeIdx, updatedAtISO) : null;
+  const isToday = activeIdx !== null && activeIdx === history.length - 1;
+
+  return (
+    <div className="mt-4">
+      <div
+        className="flex items-end gap-[2px] sm:gap-[3px]"
+        role="group"
+        aria-label="60-day uptime history"
+        onMouseLeave={() => setHoveredIdx(null)}
+      >
+        {history.map((day, idx) => {
+          const isActive = activeIdx === idx;
+          const isDimmed = activeIdx !== null && !isActive;
+          const dateLabel = formatHistoryDate(history.length, idx, updatedAtISO);
+          const dayMeta = STATE_META[day];
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              onMouseEnter={() => setHoveredIdx(idx)}
+              onFocus={() => setHoveredIdx(idx)}
+              onBlur={() => setHoveredIdx(null)}
+              onClick={() => setSelectedIdx((prev) => (prev === idx ? null : idx))}
+              aria-label={`${dateLabel}: ${dayMeta.label}`}
+              aria-pressed={selectedIdx === idx}
+              className={`h-7 flex-1 cursor-pointer rounded-[2px] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1 ${
+                day === 'outage'
+                  ? 'bg-[#ff3b30] dark:bg-[#ff453a]'
+                  : day === 'degraded'
+                    ? 'bg-[#ff9500] dark:bg-[#ff9f0a]'
+                    : day === 'unknown'
+                      ? 'bg-[#e5e5ea] dark:bg-[#2c2c2e]'
+                      : 'bg-[#34c759]/85 dark:bg-[#30d158]/85'
+              } ${isActive ? 'scale-y-115 opacity-100' : isDimmed ? 'opacity-40' : 'opacity-100'}`}
+            />
+          );
+        })}
+      </div>
+
+      {/* Selected / hovered day detail bar */}
+      <div className="mt-2 flex min-h-[20px] items-center justify-between gap-3 text-[12px] text-[var(--text-secondary)]">
+        {activeIdx !== null && activeMeta && activeDate ? (
+          <div className="flex w-full items-center justify-between gap-2 rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1">
+            <span className="font-medium text-[var(--text-primary)]">
+              {activeDate}
+              {isToday ? ' (Today)' : ''}
+            </span>
+            <span className={`inline-flex items-center gap-1.5 font-medium ${activeMeta.textClass}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${activeMeta.dotClass}`} aria-hidden="true" />
+              {activeMeta.label}
+              {isToday && typeof latencyMs === 'number' ? ` · ${latencyMs} ms` : ''}
+            </span>
+          </div>
+        ) : (
+          <>
+            <span>60 days ago</span>
+            <span className="font-medium text-[var(--text-primary)]">
+              {uptimePercent} uptime
+              {typeof latencyMs === 'number' ? ` · ${latencyMs} ms` : ''}
+            </span>
+            <span>Today</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const [status, setStatus] = useState(INITIAL_STATUS);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -330,34 +431,12 @@ export function App() {
                       </p>
 
                       {/* 60-day uptime bar */}
-                      <div className="mt-4">
-                        <div className="flex gap-[2px] sm:gap-[3px]" aria-hidden="true">
-                          {service.history.map((day, idx) => (
-                            <span
-                              key={idx}
-                              className={`h-6 flex-1 rounded-[2px] ${
-                                day === 'outage'
-                                  ? 'bg-[#ff3b30] dark:bg-[#ff453a]'
-                                  : day === 'degraded'
-                                    ? 'bg-[#ff9500] dark:bg-[#ff9f0a]'
-                                    : day === 'unknown'
-                                      ? 'bg-[#e5e5ea] dark:bg-[#2c2c2e]'
-                                      : 'bg-[#34c759]/85 dark:bg-[#30d158]/85'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                        <div className="mt-2 flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
-                          <span>60 days ago</span>
-                          <span className="font-medium text-[var(--text-primary)]">
-                            {service.uptimePercent} uptime
-                            {typeof service.latencyMs === 'number'
-                              ? ` · ${service.latencyMs} ms`
-                              : ''}
-                          </span>
-                          <span>Today</span>
-                        </div>
-                      </div>
+                      <UptimeHistoryBar
+                        history={service.history}
+                        uptimePercent={service.uptimePercent}
+                        latencyMs={service.latencyMs}
+                        updatedAtISO={(status as { updatedAtISO?: string }).updatedAtISO}
+                      />
                     </div>
                   )}
                 </div>

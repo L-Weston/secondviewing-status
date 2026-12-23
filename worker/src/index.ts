@@ -459,7 +459,17 @@ export default {
     if (url.pathname === '/status.json' || url.pathname === '/') {
       const cached = await env.STATUS_KV.get(STATUS_KEY);
       if (cached) {
-        return new Response(cached, { status: 200, headers: CORS_HEADERS });
+        try {
+          const parsed = JSON.parse(cached) as StatusSnapshot;
+          const byId = new Map(CHECKS.map((c) => [c.id, c]));
+          parsed.services = parsed.services.map((s) => {
+            const cfg = byId.get(s.id);
+            return cfg ? { ...s, name: cfg.name, description: cfg.description } : s;
+          });
+          return new Response(JSON.stringify(parsed), { status: 200, headers: CORS_HEADERS });
+        } catch {
+          return new Response(cached, { status: 200, headers: CORS_HEADERS });
+        }
       }
       const snapshot = await runChecks(env);
       return new Response(JSON.stringify(snapshot), { status: 200, headers: CORS_HEADERS });
