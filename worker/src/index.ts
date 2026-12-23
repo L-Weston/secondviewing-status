@@ -79,7 +79,7 @@ const CHECKS: ServiceCheckConfig[] = [
   {
     id: 'search',
     name: 'Film & Show Search',
-    description: 'Searching titles, tags, people, and recent theatrical releases.',
+    description: 'Searching films, TV shows, people, and members.',
     url: 'https://secondviewing.com/api/search?q=inception',
     degradedAfterMs: 3500,
     expectedType: 'json',
@@ -95,8 +95,8 @@ const CHECKS: ServiceCheckConfig[] = [
   },
   {
     id: 'discovery',
-    name: 'Discovery & Recommendations',
-    description: 'Personalized shelves, recent releases, and community highlights.',
+    name: 'Discovery',
+    description: 'Recent releases, trending films, and popular TV shows.',
     url: 'https://secondviewing.com/api/discover-sections',
     degradedAfterMs: 3000,
     expectedType: 'json',
@@ -113,10 +113,19 @@ const CHECKS: ServiceCheckConfig[] = [
   {
     id: 'games',
     name: 'Daily Games',
-    description: 'Daily film trivia and community game leaderboards.',
+    description: 'Daily movie games including Out of Focus and Plot in 5.',
     url: 'https://secondviewing.com/api/games/status/daily',
     degradedAfterMs: 2500,
     acceptAuthError: true,
+  },
+  {
+    id: 'updates',
+    name: 'Updates & Release Notes',
+    description: 'Viewing release notes, new features, and fixes on updates.secondviewing.com.',
+    url: 'https://updates.secondviewing.com/',
+    degradedAfterMs: 3000,
+    expectedType: 'html',
+    mustContain: 'Second Viewing Updates',
   },
 ];
 

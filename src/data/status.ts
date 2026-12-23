@@ -81,7 +81,7 @@ export const INITIAL_STATUS: StatusPayload = {
     {
       id: 'search',
       name: 'Film & Show Search',
-      description: 'Searching titles, tags, people, and recent theatrical releases.',
+      description: 'Searching films, TV shows, people, and members.',
       state: 'operational',
       uptimePercent: '99.98%',
       history: allOperational(),
@@ -95,9 +95,9 @@ export const INITIAL_STATUS: StatusPayload = {
       history: allOperational(),
     },
     {
-      id: 'notifications',
-      name: 'Notifications & Nudges',
-      description: 'Push notifications, friend nudges, and scheduled release reminders.',
+      id: 'discovery',
+      name: 'Discovery',
+      description: 'Recent releases, trending films, and popular TV shows.',
       state: 'operational',
       uptimePercent: '100.0%',
       history: allOperational(),
@@ -113,7 +113,15 @@ export const INITIAL_STATUS: StatusPayload = {
     {
       id: 'games',
       name: 'Daily Games',
-      description: 'Daily film trivia and community game leaderboards.',
+      description: 'Daily movie games including Out of Focus and Plot in 5.',
+      state: 'operational',
+      uptimePercent: '100.0%',
+      history: allOperational(),
+    },
+    {
+      id: 'updates',
+      name: 'Updates & Release Notes',
+      description: 'Viewing release notes, new features, and fixes on updates.secondviewing.com.',
       state: 'operational',
       uptimePercent: '100.0%',
       history: allOperational(),
