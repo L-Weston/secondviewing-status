@@ -219,7 +219,7 @@ export function App() {
   const isStale = Boolean(
     updatedAtISO &&
       !Number.isNaN(new Date(updatedAtISO).getTime()) &&
-      Date.now() - new Date(updatedAtISO).getTime() > 15 * 60_000,
+      Date.now() - new Date(updatedAtISO).getTime() > 30 * 60_000,
   );
   const overallState = getOverallState(status.services);
   const overallCopy = OVERALL_COPY[overallState];
@@ -408,7 +408,7 @@ export function App() {
               <span>
                 {feedError
                   ? 'Unable to reach the live status feed. Displayed statuses may be out of date.'
-                  : 'Status data has not updated in over 15 minutes and may be out of date.'}
+                  : 'Status data has not updated in over 30 minutes and may be out of date.'}
               </span>
             </div>
           )}
