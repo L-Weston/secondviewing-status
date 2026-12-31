@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
+  HelpCircle,
   ChevronDown,
   Menu,
   X,
@@ -21,6 +22,9 @@ function OverallIcon({ state }: { state: ServiceState }) {
   }
   if (state === 'degraded') {
     return <AlertTriangle className="h-6 w-6 shrink-0 text-[#ff9500] dark:text-[#ff9f0a]" />;
+  }
+  if (state === 'unknown') {
+    return <HelpCircle className="h-6 w-6 shrink-0 text-[#aeaeb2] dark:text-[#636366]" />;
   }
   return <CheckCircle2 className="h-6 w-6 shrink-0 text-[#34c759] dark:text-[#30d158]" />;
 }
@@ -161,26 +165,30 @@ function UptimeHistoryBar({
 
 export function App() {
   const [status, setStatus] = useState(INITIAL_STATUS);
+  const [feedError, setFeedError] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [incidentsOpen, setIncidentsOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // Poll live status feed every 60s when VITE_STATUS_API_URL is configured
+  // Poll live status feed every 60s (defaults to static /status.json on GitHub Pages)
   useEffect(() => {
-    const apiUrl = import.meta.env.VITE_STATUS_API_URL as string | undefined;
-    if (!apiUrl) return;
+    const apiUrl = (import.meta.env.VITE_STATUS_API_URL as string | undefined) || '/status.json';
 
     let cancelled = false;
     const loadStatus = async () => {
       try {
         const res = await fetch(apiUrl, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (!cancelled) setFeedError(true);
+          return;
+        }
         const data = await res.json();
         if (!cancelled && Array.isArray(data?.services)) {
           setStatus(data);
+          setFeedError(false);
         }
       } catch {
-        // Keep displaying the last known status
+        if (!cancelled) setFeedError(true);
       }
     };
 
@@ -207,6 +215,12 @@ export function App() {
     };
   }, [menuOpen]);
 
+  const updatedAtISO = (status as { updatedAtISO?: string }).updatedAtISO;
+  const isStale = Boolean(
+    updatedAtISO &&
+      !Number.isNaN(new Date(updatedAtISO).getTime()) &&
+      Date.now() - new Date(updatedAtISO).getTime() > 15 * 60_000,
+  );
   const overallState = getOverallState(status.services);
   const overallCopy = OVERALL_COPY[overallState];
 
@@ -385,6 +399,19 @@ export function App() {
           <p className="mt-2 text-[15px] leading-[1.5] text-[var(--text-secondary)] sm:text-[17px]">
             {overallCopy.subtitle}
           </p>
+          {(feedError || isStale) && (
+            <div
+              role="status"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#ff9500]/30 bg-[#ff9500]/10 px-3.5 py-2 text-[13px] font-medium text-[#9c5700] dark:border-[#ff9f0a]/30 dark:bg-[#ff9f0a]/10 dark:text-[#ff9f0a]"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>
+                {feedError
+                  ? 'Unable to reach the live status feed. Displayed statuses may be out of date.'
+                  : 'Status data has not updated in over 15 minutes and may be out of date.'}
+              </span>
+            </div>
+          )}
         </section>
 
         {/* Services List — calm hairline rows, no heavy boxes */}

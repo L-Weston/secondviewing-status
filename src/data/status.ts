@@ -26,8 +26,8 @@ export interface StatusPayload {
   incidents: IncidentEntry[];
 }
 
-const allOperational = (days = 60): ServiceState[] =>
-  Array.from({ length: days }, () => 'operational');
+const allUnknown = (days = 60): ServiceState[] =>
+  Array.from({ length: days }, () => 'unknown');
 
 export const STATE_META: Record<
   ServiceState,
@@ -60,71 +60,71 @@ export const STATE_META: Record<
 };
 
 export const INITIAL_STATUS: StatusPayload = {
-  updatedAt: 'December 22, 2026',
+  updatedAt: 'Checking…',
   services: [
     {
       id: 'website',
       name: 'Website',
       description: 'Browsing films, shows, profiles, and public lists on secondviewing.com.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'accounts',
       name: 'Accounts & Sign-In',
       description: 'Sign-in, email verification codes, passkeys, and two-factor protection.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'search',
       name: 'Film & Show Search',
       description: 'Searching films, TV shows, people, and members.',
-      state: 'operational',
-      uptimePercent: '99.98%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'diary',
       name: 'Diary, Ratings & Lists',
       description: 'Logging watches, writing reviews, rating seasons, and managing lists.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'discovery',
       name: 'Discovery',
       description: 'Recent releases, trending films, and popular TV shows.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'media',
       name: 'Images & Posters',
       description: 'Loading film posters, custom artwork, and member profile photos.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'games',
       name: 'Daily Games',
       description: 'Daily movie games including Out of Focus and Plot in 5.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
     {
       id: 'updates',
       name: 'Updates & Release Notes',
       description: 'Viewing release notes, new features, and fixes on updates.secondviewing.com.',
-      state: 'operational',
-      uptimePercent: '100.0%',
-      history: allOperational(),
+      state: 'unknown',
+      uptimePercent: '—',
+      history: allUnknown(),
     },
   ],
   incidents: [],
@@ -136,5 +136,6 @@ export const INITIAL_STATUS: StatusPayload = {
 export function getOverallState(services: ServiceStatus[]): ServiceState {
   if (services.some((s) => s.state === 'outage')) return 'outage';
   if (services.some((s) => s.state === 'degraded')) return 'degraded';
+  if (services.length === 0 || services.every((s) => s.state === 'unknown')) return 'unknown';
   return 'operational';
 }
