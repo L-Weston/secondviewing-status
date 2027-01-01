@@ -1,10 +1,10 @@
 {
-  "accounts": 0,
-  "diary": 0,
+  "accounts": 1,
+  "diary": 1,
   "media": 0,
   "website": 0,
   "updates": 0,
-  "games": 0,
-  "search": 0,
-  "discovery": 0
+  "games": 1,
+  "search": 1,
+  "discovery": 1
 }
