@@ -1,10 +1,10 @@
 {
-  "accounts": 32,
-  "diary": 32,
+  "accounts": 33,
+  "diary": 33,
   "media": 0,
   "website": 0,
   "updates": 0,
-  "games": 32,
-  "search": 32,
-  "discovery": 32
+  "games": 33,
+  "search": 33,
+  "discovery": 33
 }
