@@ -1,13 +1,13 @@
 {
-  "updatedAt": "January 1, 2027 at 3:30 AM UTC",
-  "updatedAtISO": "2027-01-01T03:30:54.281Z",
+  "updatedAt": "January 1, 2027 at 3:40 AM UTC",
+  "updatedAtISO": "2027-01-01T03:40:33.554Z",
   "services": [
     {
       "id": "website",
       "name": "Website",
       "description": "Browsing films, shows, profiles, and public lists on secondviewing.com.",
       "state": "operational",
-      "latencyMs": 180,
+      "latencyMs": 198,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -77,7 +77,7 @@
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
       "state": "outage",
-      "latencyMs": 113,
+      "latencyMs": 114,
       "uptimePercent": "50.00%",
       "history": [
         "unknown",
@@ -147,7 +147,7 @@
       "name": "Film & Show Search",
       "description": "Searching films, TV shows, people, and members.",
       "state": "outage",
-      "latencyMs": 123,
+      "latencyMs": 118,
       "uptimePercent": "50.00%",
       "history": [
         "unknown",
@@ -217,7 +217,7 @@
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
       "state": "outage",
-      "latencyMs": 107,
+      "latencyMs": 131,
       "uptimePercent": "50.00%",
       "history": [
         "unknown",
@@ -287,7 +287,7 @@
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
       "state": "outage",
-      "latencyMs": 112,
+      "latencyMs": 134,
       "uptimePercent": "25.00%",
       "history": [
         "unknown",
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 119,
+      "latencyMs": 152,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -497,7 +497,7 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 213,
+      "latencyMs": 251,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
