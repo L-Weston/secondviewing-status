@@ -1,13 +1,13 @@
 {
-  "updatedAt": "January 2, 2027 at 8:50 AM UTC",
-  "updatedAtISO": "2027-01-02T08:50:33.167Z",
+  "updatedAt": "January 2, 2027 at 9:00 AM UTC",
+  "updatedAtISO": "2027-01-02T09:00:55.064Z",
   "services": [
     {
       "id": "website",
       "name": "Website",
       "description": "Browsing films, shows, profiles, and public lists on secondviewing.com.",
       "state": "operational",
-      "latencyMs": 195,
+      "latencyMs": 187,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -76,8 +76,8 @@
       "id": "accounts",
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
-      "state": "outage",
-      "latencyMs": 131,
+      "state": "operational",
+      "latencyMs": 286,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -146,8 +146,8 @@
       "id": "search",
       "name": "Film & Show Search",
       "description": "Searching films, TV shows, people, and members.",
-      "state": "outage",
-      "latencyMs": 141,
+      "state": "operational",
+      "latencyMs": 253,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -216,8 +216,8 @@
       "id": "diary",
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
-      "state": "outage",
-      "latencyMs": 128,
+      "state": "operational",
+      "latencyMs": 138,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -286,8 +286,8 @@
       "id": "discovery",
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
-      "state": "outage",
-      "latencyMs": 142,
+      "state": "operational",
+      "latencyMs": 194,
       "uptimePercent": "16.67%",
       "history": [
         "unknown",
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 140,
+      "latencyMs": 102,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -426,8 +426,8 @@
       "id": "games",
       "name": "Daily Games",
       "description": "Daily movie games including Out of Focus and Plot in 5.",
-      "state": "outage",
-      "latencyMs": 136,
+      "state": "operational",
+      "latencyMs": 331,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -497,7 +497,7 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 197,
+      "latencyMs": 157,
       "uptimePercent": "83.33%",
       "history": [
         "unknown",
@@ -568,8 +568,8 @@
       "id": "auto-discovery-1798864249460",
       "title": "Discovery Outage",
       "date": "January 2, 2027 at 4:30 AM UTC",
-      "status": "investigating",
-      "summary": "We detected a temporary disruption affecting Discovery. Our systems are monitoring recovery automatically.",
+      "status": "resolved",
+      "summary": "Resolved: Discovery has recovered and is operating normally.",
       "affectedServices": [
         "discovery"
       ]
@@ -578,8 +578,8 @@
       "id": "auto-diary-1798864249460",
       "title": "Diary, Ratings & Lists Outage",
       "date": "January 2, 2027 at 4:30 AM UTC",
-      "status": "investigating",
-      "summary": "We detected a temporary disruption affecting Diary, Ratings & Lists. Our systems are monitoring recovery automatically.",
+      "status": "resolved",
+      "summary": "Resolved: Diary, Ratings & Lists has recovered and is operating normally.",
       "affectedServices": [
         "diary"
       ]
@@ -588,8 +588,8 @@
       "id": "auto-search-1798864249460",
       "title": "Film & Show Search Outage",
       "date": "January 2, 2027 at 4:30 AM UTC",
-      "status": "investigating",
-      "summary": "We detected a temporary disruption affecting Film & Show Search. Our systems are monitoring recovery automatically.",
+      "status": "resolved",
+      "summary": "Resolved: Film & Show Search has recovered and is operating normally.",
       "affectedServices": [
         "search"
       ]
@@ -598,8 +598,8 @@
       "id": "auto-games-1798864249460",
       "title": "Daily Games Outage",
       "date": "January 2, 2027 at 4:30 AM UTC",
-      "status": "investigating",
-      "summary": "We detected a temporary disruption affecting Daily Games. Our systems are monitoring recovery automatically.",
+      "status": "resolved",
+      "summary": "Resolved: Daily Games has recovered and is operating normally.",
       "affectedServices": [
         "games"
       ]
@@ -608,8 +608,8 @@
       "id": "auto-accounts-1798864249460",
       "title": "Accounts & Sign-In Outage",
       "date": "January 2, 2027 at 4:30 AM UTC",
-      "status": "investigating",
-      "summary": "We detected a temporary disruption affecting Accounts & Sign-In. Our systems are monitoring recovery automatically.",
+      "status": "resolved",
+      "summary": "Resolved: Accounts & Sign-In has recovered and is operating normally.",
       "affectedServices": [
         "accounts"
       ]
