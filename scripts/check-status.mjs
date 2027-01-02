@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildAlertEmail } from './email-template.mjs';
+import { sendAlertEmail } from './send-alert-email.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -174,118 +176,18 @@ function calcUptime(history) {
   return `${(score * 100).toFixed(score === 1 ? 1 : 2)}%`;
 }
 
-async function sendAlertEmail(subject, textBody) {
-  const token = process.env.FASTMAIL_API_TOKEN;
-  if (!token) return;
-
-  const to = process.env.ALERT_EMAIL_TO || 'support@secondviewing.com';
-  const preferredFrom = process.env.ALERT_EMAIL_FROM || 'status@secondviewing.com';
-
-  try {
-    const sessionRes = await fetch('https://api.fastmail.com/jmap/session', {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      },
-    });
-    if (!sessionRes.ok) return;
-
-    const session = await sessionRes.json();
-    const apiUrl = session.apiUrl;
-    const accountId = session.primaryAccounts?.['urn:ietf:params:jmap:mail'];
-    if (!apiUrl || !accountId) return;
-
-    const prepRes = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        using: [
-          'urn:ietf:params:jmap:core',
-          'urn:ietf:params:jmap:mail',
-          'urn:ietf:params:jmap:submission',
-        ],
-        methodCalls: [
-          ['Mailbox/get', { accountId, properties: ['id', 'role'] }, 'm1'],
-          ['Identity/get', { accountId, properties: ['id', 'email', 'name'] }, 'i1'],
-        ],
-      }),
-    });
-    if (!prepRes.ok) return;
-
-    const prepData = await prepRes.json();
-    const mailboxes = prepData.methodResponses?.find((r) => r[0] === 'Mailbox/get')?.[1]?.list || [];
-    const identities = prepData.methodResponses?.find((r) => r[0] === 'Identity/get')?.[1]?.list || [];
-    const draftsBox = mailboxes.find((m) => m.role === 'drafts') || mailboxes[0];
-    const identity =
-      identities.find((i) => i.email?.toLowerCase() === preferredFrom.toLowerCase()) ||
-      identities[0];
-
-    if (!draftsBox?.id || !identity?.id || !identity?.email) return;
-
-    await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        using: [
-          'urn:ietf:params:jmap:core',
-          'urn:ietf:params:jmap:mail',
-          'urn:ietf:params:jmap:submission',
-        ],
-        methodCalls: [
-          [
-            'Email/set',
-            {
-              accountId,
-              create: {
-                alert: {
-                  mailboxIds: { [draftsBox.id]: true },
-                  from: [{ name: 'Second Viewing Status', email: identity.email }],
-                  to: [{ email: to }],
-                  subject,
-                  bodyValues: {
-                    body: { value: textBody, charset: 'utf-8' },
-                  },
-                  textBody: [{ partId: 'body', type: 'text/plain' }],
-                },
-              },
-            },
-            'e1',
-          ],
-          [
-            'EmailSubmission/set',
-            {
-              accountId,
-              create: {
-                sub: {
-                  identityId: identity.id,
-                  emailId: '#alert',
-                },
-              },
-            },
-            's1',
-          ],
-        ],
-      }),
-    });
-  } catch {
-    // Never let an email notification failure interrupt status checks
-  }
-}
-
 async function main() {
   const now = new Date();
   const todayKey = now.toISOString().slice(0, 10);
+  const timestamp = formatDateTime(now);
 
   const prev = await readJson(STATUS_PATH, null);
   const prevDay = prev?.updatedAtISO?.slice(0, 10);
   let incidents = Array.isArray(prev?.incidents) ? [...prev.incidents] : [];
   const failures = await readJson(FAILURES_PATH, {});
+
+  const openedOutages = [];
+  const resolvedServices = [];
 
   const services = await Promise.all(
     CHECKS.map(async (check) => {
@@ -315,7 +217,6 @@ async function main() {
       if (state === 'outage') {
         failures[check.id] = (failures[check.id] ?? 0) + 1;
         if (failures[check.id] >= OUTAGE_THRESHOLD && !openAutoIncident) {
-          const timestamp = formatDateTime(now);
           incidents.unshift({
             id: `${autoPrefix}${now.getTime()}`,
             title: `${check.name} Outage`,
@@ -324,20 +225,24 @@ async function main() {
             summary: `We detected a temporary disruption affecting ${check.name}. Our systems are monitoring recovery automatically.`,
             affectedServices: [check.id],
           });
-          await sendAlertEmail(
-            `[Outage] ${check.name} — Second Viewing Status`,
-            `An outage affecting ${check.name} was detected after ${OUTAGE_THRESHOLD} consecutive failed checks.\n\nTime: ${timestamp}\nStatus page: https://status.secondviewing.com`,
-          );
+          openedOutages.push({
+            id: check.id,
+            name: check.name,
+            detail: check.description,
+          });
         }
       } else {
         failures[check.id] = 0;
         if (openAutoIncident && state === 'operational') {
           openAutoIncident.status = 'resolved';
           openAutoIncident.summary = `Resolved: ${check.name} has recovered and is operating normally.`;
-          await sendAlertEmail(
-            `[Resolved] ${check.name} — Second Viewing Status`,
-            `${check.name} has recovered and is operating normally again.\n\nTime: ${formatDateTime(now)}\nStatus page: https://status.secondviewing.com`,
-          );
+          resolvedServices.push({
+            id: check.id,
+            name: check.name,
+            detail: latencyMs !== null
+              ? `Recovered and responding normally (${latencyMs} ms).`
+              : 'Recovered and operating normally.',
+          });
         }
       }
 
@@ -352,6 +257,21 @@ async function main() {
       };
     }),
   );
+
+  // Send a single combined alert email if any outages opened or resolved in this run.
+  if (openedOutages.length > 0 || resolvedServices.length > 0) {
+    const email = buildAlertEmail({
+      outages: openedOutages,
+      resolved: resolvedServices,
+      timestamp,
+      outageThreshold: OUTAGE_THRESHOLD,
+    });
+    await sendAlertEmail({
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+    });
+  }
 
   incidents = incidents.slice(0, MAX_INCIDENTS);
 
