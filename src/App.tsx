@@ -13,7 +13,9 @@ import {
   INITIAL_STATUS,
   STATE_META,
   getOverallState,
+  type IncidentEntry,
   type ServiceState,
+  type ServiceStatus,
 } from './data/status';
 
 function OverallIcon({ state }: { state: ServiceState }) {
@@ -60,6 +62,108 @@ function formatLocalTimestamp(iso?: string, fallback?: string): string {
     minute: '2-digit',
     timeZoneName: 'short',
   });
+}
+
+const INCIDENT_STATUS_META: Record<
+  IncidentEntry['status'],
+  { label: string; dotClass: string; pillClass: string }
+> = {
+  resolved: {
+    label: 'Resolved',
+    dotClass: 'bg-[#34c759] dark:bg-[#30d158]',
+    pillClass: 'bg-[#34c759]/12 text-[#1d7a36] dark:bg-[#30d158]/16 dark:text-[#30d158]',
+  },
+  monitoring: {
+    label: 'Monitoring',
+    dotClass: 'bg-[#ff9500] dark:bg-[#ff9f0a]',
+    pillClass: 'bg-[#ff9500]/12 text-[#9c5700] dark:bg-[#ff9f0a]/16 dark:text-[#ff9f0a]',
+  },
+  investigating: {
+    label: 'Investigating',
+    dotClass: 'bg-[#ff3b30] dark:bg-[#ff453a]',
+    pillClass: 'bg-[#ff3b30]/12 text-[#c41e14] dark:bg-[#ff453a]/16 dark:text-[#ff453a]',
+  },
+  scheduled: {
+    label: 'Scheduled',
+    dotClass: 'bg-[#0071e3] dark:bg-[#2997ff]',
+    pillClass: 'bg-[#0071e3]/12 text-[#005bb5] dark:bg-[#2997ff]/16 dark:text-[#2997ff]',
+  },
+};
+
+function splitIncidentDate(dateStr: string): { day: string; time: string } {
+  const parts = dateStr.split(' at ');
+  if (parts.length === 2) {
+    return { day: parts[0], time: parts[1] };
+  }
+  return { day: dateStr, time: '' };
+}
+
+interface GroupedIncident {
+  id: string;
+  day: string;
+  time: string;
+  title: string;
+  status: IncidentEntry['status'];
+  summary: string;
+  serviceNames: string[];
+}
+
+function groupIncidents(
+  incidents: IncidentEntry[],
+  services: ServiceStatus[],
+): { day: string; events: GroupedIncident[] }[] {
+  const serviceMap = new Map(services.map((s) => [s.id, s.name]));
+  const eventMap = new Map<string, GroupedIncident>();
+  const eventOrder: string[] = [];
+
+  for (const inc of incidents) {
+    const { day, time } = splitIncidentDate(inc.date);
+    const key = `${inc.date}__${inc.status}`;
+    const names = inc.affectedServices.map((id) => serviceMap.get(id) ?? id);
+
+    const existing = eventMap.get(key);
+    if (existing) {
+      for (const n of names) {
+        if (!existing.serviceNames.includes(n)) {
+          existing.serviceNames.push(n);
+        }
+      }
+      const count = existing.serviceNames.length;
+      existing.title =
+        inc.status === 'resolved'
+          ? `Temporary outage (${count} services)`
+          : `Service disruption (${count} services)`;
+      existing.summary =
+        inc.status === 'resolved'
+          ? `All ${count} affected services have recovered and are operating normally.`
+          : `${count} services experienced a temporary disruption simultaneously.`;
+    } else {
+      eventOrder.push(key);
+      eventMap.set(key, {
+        id: inc.id,
+        day,
+        time,
+        title: inc.title,
+        status: inc.status,
+        summary: inc.summary,
+        serviceNames: [...names],
+      });
+    }
+  }
+
+  const dayMap = new Map<string, GroupedIncident[]>();
+  const dayOrder: string[] = [];
+
+  for (const key of eventOrder) {
+    const event = eventMap.get(key)!;
+    if (!dayMap.has(event.day)) {
+      dayOrder.push(event.day);
+      dayMap.set(event.day, []);
+    }
+    dayMap.get(event.day)!.push(event);
+  }
+
+  return dayOrder.map((day) => ({ day, events: dayMap.get(day)! }));
 }
 
 function formatHistoryDate(totalDays: number, index: number, referenceIso?: string): string {
@@ -223,6 +327,8 @@ export function App() {
   );
   const overallState = getOverallState(status.services);
   const overallCopy = OVERALL_COPY[overallState];
+  const incidentDays = groupIncidents(status.incidents, status.services);
+  const incidentEventCount = incidentDays.reduce((acc, d) => acc + d.events.length, 0);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -481,9 +587,16 @@ export function App() {
               className="flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:opacity-80 active:opacity-65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               aria-expanded={incidentsOpen}
             >
-              <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[19px]">
-                Recent Incidents
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] sm:text-[19px]">
+                  Recent Incidents
+                </h2>
+                {incidentEventCount > 0 && (
+                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[12px] font-medium text-[var(--text-secondary)]">
+                    {incidentEventCount}
+                  </span>
+                )}
+              </div>
               <ChevronDown
                 className={`h-4 w-4 text-[var(--text-secondary)] transition-transform duration-200 ${
                   incidentsOpen ? 'rotate-180' : ''
@@ -493,28 +606,67 @@ export function App() {
 
             {incidentsOpen && (
               <div className="pb-6">
-                {status.incidents.length === 0 ? (
+                {incidentDays.length === 0 ? (
                   <p className="text-[15px] text-[var(--text-secondary)]">
                     No incidents reported in the last 60 days.
                   </p>
                 ) : (
-                  <ul className="space-y-4">
-                    {status.incidents.map((incident) => (
-                      <li key={incident.id}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                            {incident.title}
-                          </h3>
-                          <span className="text-[12px] text-[var(--text-secondary)]">
-                            {incident.date}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[14px] leading-[1.5] text-[var(--text-secondary)]">
-                          {incident.summary}
+                  <div className="space-y-6 pt-1">
+                    {incidentDays.map((group) => (
+                      <div key={group.day}>
+                        <p className="mb-2.5 text-[12px] font-semibold tracking-[0.02em] text-[var(--text-secondary)] uppercase">
+                          {group.day}
                         </p>
-                      </li>
+                        <ul className="divide-y divide-[var(--border-soft)] overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)]">
+                          {group.events.map((event) => {
+                            const statusMeta = INCIDENT_STATUS_META[event.status];
+                            return (
+                              <li key={event.id} className="px-4 py-4 sm:px-5">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <span
+                                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${statusMeta.pillClass}`}
+                                    >
+                                      <span
+                                        className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
+                                        aria-hidden="true"
+                                      />
+                                      {statusMeta.label}
+                                    </span>
+                                    <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+                                      {event.title}
+                                    </h3>
+                                  </div>
+                                  {event.time && (
+                                    <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+                                      {event.time}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <p className="mt-2 text-[14px] leading-[1.5] text-[var(--text-secondary)]">
+                                  {event.summary}
+                                </p>
+
+                                {event.serviceNames.length > 0 && (
+                                  <div className="mt-3 flex flex-wrap gap-1.5">
+                                    {event.serviceNames.map((name) => (
+                                      <span
+                                        key={name}
+                                        className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[12px] font-medium text-[var(--text-secondary)]"
+                                      >
+                                        {name}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 )}
               </div>
             )}
