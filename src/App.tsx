@@ -90,12 +90,41 @@ const INCIDENT_STATUS_META: Record<
   },
 };
 
-function splitIncidentDate(dateStr: string): { day: string; time: string } {
-  const parts = dateStr.split(' at ');
+function parseIncidentDate(inc: IncidentEntry): Date | null {
+  const autoMatch = inc.id.match(/-(\d{13})$/);
+  if (autoMatch) {
+    const ms = Number(autoMatch[1]);
+    if (Number.isFinite(ms)) {
+      const fromId = new Date(ms);
+      if (!Number.isNaN(fromId.getTime())) return fromId;
+    }
+  }
+  const normalized = inc.date.replace(' at ', ' ');
+  const parsed = new Date(normalized);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function splitIncidentDate(inc: IncidentEntry): { day: string; time: string } {
+  const parsed = parseIncidentDate(inc);
+  if (parsed) {
+    return {
+      day: parsed.toLocaleDateString(undefined, {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+      time: parsed.toLocaleTimeString(undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZoneName: 'short',
+      }),
+    };
+  }
+  const parts = inc.date.split(' at ');
   if (parts.length === 2) {
     return { day: parts[0], time: parts[1] };
   }
-  return { day: dateStr, time: '' };
+  return { day: inc.date, time: '' };
 }
 
 interface GroupedIncident {
@@ -117,7 +146,7 @@ function groupIncidents(
   const eventOrder: string[] = [];
 
   for (const inc of incidents) {
-    const { day, time } = splitIncidentDate(inc.date);
+    const { day, time } = splitIncidentDate(inc);
     const key = `${inc.date}__${inc.status}`;
     const names = inc.affectedServices.map((id) => serviceMap.get(id) ?? id);
 
