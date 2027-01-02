@@ -1,13 +1,13 @@
 {
-  "updatedAt": "January 1, 2027 at 11:50 PM UTC",
-  "updatedAtISO": "2027-01-01T23:50:35.259Z",
+  "updatedAt": "January 2, 2027 at 12:01 AM UTC",
+  "updatedAtISO": "2027-01-02T00:01:00.476Z",
   "services": [
     {
       "id": "website",
       "name": "Website",
       "description": "Browsing films, shows, profiles, and public lists on secondviewing.com.",
       "state": "operational",
-      "latencyMs": 191,
+      "latencyMs": 227,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -67,7 +67,7 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
+        "operational",
         "operational",
         "operational"
       ]
@@ -77,8 +77,8 @@
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
       "state": "operational",
-      "latencyMs": 420,
-      "uptimePercent": "50.00%",
+      "latencyMs": 464,
+      "uptimePercent": "66.67%",
       "history": [
         "unknown",
         "unknown",
@@ -137,9 +137,9 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
         "operational",
-        "outage"
+        "outage",
+        "operational"
       ]
     },
     {
@@ -147,8 +147,8 @@
       "name": "Film & Show Search",
       "description": "Searching films, TV shows, people, and members.",
       "state": "operational",
-      "latencyMs": 210,
-      "uptimePercent": "50.00%",
+      "latencyMs": 177,
+      "uptimePercent": "66.67%",
       "history": [
         "unknown",
         "unknown",
@@ -207,9 +207,9 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
         "operational",
-        "outage"
+        "outage",
+        "operational"
       ]
     },
     {
@@ -217,10 +217,9 @@
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
       "state": "operational",
-      "latencyMs": 141,
-      "uptimePercent": "50.00%",
+      "latencyMs": 147,
+      "uptimePercent": "66.67%",
       "history": [
-        "unknown",
         "unknown",
         "unknown",
         "unknown",
@@ -279,7 +278,8 @@
         "unknown",
         "unknown",
         "operational",
-        "outage"
+        "outage",
+        "operational"
       ]
     },
     {
@@ -287,10 +287,9 @@
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
       "state": "operational",
-      "latencyMs": 293,
-      "uptimePercent": "25.00%",
+      "latencyMs": 162,
+      "uptimePercent": "50.00%",
       "history": [
-        "unknown",
         "unknown",
         "unknown",
         "unknown",
@@ -349,7 +348,8 @@
         "unknown",
         "unknown",
         "degraded",
-        "outage"
+        "outage",
+        "operational"
       ]
     },
     {
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 129,
+      "latencyMs": 156,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -417,7 +417,7 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
+        "operational",
         "operational",
         "operational"
       ]
@@ -427,8 +427,8 @@
       "name": "Daily Games",
       "description": "Daily movie games including Out of Focus and Plot in 5.",
       "state": "operational",
-      "latencyMs": 573,
-      "uptimePercent": "50.00%",
+      "latencyMs": 721,
+      "uptimePercent": "66.67%",
       "history": [
         "unknown",
         "unknown",
@@ -487,9 +487,9 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
         "operational",
-        "outage"
+        "outage",
+        "operational"
       ]
     },
     {
@@ -497,8 +497,8 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 244,
-      "uptimePercent": "75.00%",
+      "latencyMs": 267,
+      "uptimePercent": "83.33%",
       "history": [
         "unknown",
         "unknown",
@@ -557,9 +557,9 @@
         "unknown",
         "unknown",
         "unknown",
-        "unknown",
         "operational",
-        "degraded"
+        "degraded",
+        "operational"
       ]
     }
   ],
