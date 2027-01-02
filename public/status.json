@@ -1,13 +1,13 @@
 {
-  "updatedAt": "January 2, 2027 at 7:40 PM UTC",
-  "updatedAtISO": "2027-01-02T19:40:51.052Z",
+  "updatedAt": "January 2, 2027 at 7:50 PM UTC",
+  "updatedAtISO": "2027-01-02T19:50:35.749Z",
   "services": [
     {
       "id": "website",
       "name": "Website",
       "description": "Browsing films, shows, profiles, and public lists on secondviewing.com.",
       "state": "operational",
-      "latencyMs": 178,
+      "latencyMs": 194,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -77,7 +77,7 @@
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
       "state": "operational",
-      "latencyMs": 491,
+      "latencyMs": 483,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -217,7 +217,7 @@
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
       "state": "operational",
-      "latencyMs": 161,
+      "latencyMs": 170,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -286,8 +286,8 @@
       "id": "discovery",
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
-      "state": "degraded",
-      "latencyMs": 4560,
+      "state": "operational",
+      "latencyMs": 439,
       "uptimePercent": "16.67%",
       "history": [
         "unknown",
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 125,
+      "latencyMs": 157,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -427,7 +427,7 @@
       "name": "Daily Games",
       "description": "Daily movie games including Out of Focus and Plot in 5.",
       "state": "operational",
-      "latencyMs": 528,
+      "latencyMs": 506,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -497,7 +497,7 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 211,
+      "latencyMs": 195,
       "uptimePercent": "83.33%",
       "history": [
         "unknown",
