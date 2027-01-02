@@ -1,6 +1,6 @@
 {
-  "updatedAt": "January 2, 2027 at 7:20 AM UTC",
-  "updatedAtISO": "2027-01-02T07:20:34.800Z",
+  "updatedAt": "January 2, 2027 at 7:30 AM UTC",
+  "updatedAtISO": "2027-01-02T07:30:48.088Z",
   "services": [
     {
       "id": "website",
@@ -77,7 +77,7 @@
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
       "state": "outage",
-      "latencyMs": 91,
+      "latencyMs": 143,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -147,7 +147,7 @@
       "name": "Film & Show Search",
       "description": "Searching films, TV shows, people, and members.",
       "state": "outage",
-      "latencyMs": 128,
+      "latencyMs": 125,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -217,7 +217,7 @@
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
       "state": "outage",
-      "latencyMs": 104,
+      "latencyMs": 158,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -287,7 +287,7 @@
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
       "state": "outage",
-      "latencyMs": 100,
+      "latencyMs": 116,
       "uptimePercent": "16.67%",
       "history": [
         "unknown",
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 121,
+      "latencyMs": 145,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -427,7 +427,7 @@
       "name": "Daily Games",
       "description": "Daily movie games including Out of Focus and Plot in 5.",
       "state": "outage",
-      "latencyMs": 118,
+      "latencyMs": 94,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -497,7 +497,7 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 194,
+      "latencyMs": 162,
       "uptimePercent": "83.33%",
       "history": [
         "unknown",
