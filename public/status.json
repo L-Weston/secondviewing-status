@@ -1,13 +1,13 @@
 {
-  "updatedAt": "January 2, 2027 at 3:10 PM UTC",
-  "updatedAtISO": "2027-01-02T15:10:32.791Z",
+  "updatedAt": "January 2, 2027 at 3:20 PM UTC",
+  "updatedAtISO": "2027-01-02T15:20:36.037Z",
   "services": [
     {
       "id": "website",
       "name": "Website",
       "description": "Browsing films, shows, profiles, and public lists on secondviewing.com.",
       "state": "operational",
-      "latencyMs": 178,
+      "latencyMs": 174,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -77,7 +77,7 @@
       "name": "Accounts & Sign-In",
       "description": "Sign-in, email verification codes, passkeys, and two-factor protection.",
       "state": "operational",
-      "latencyMs": 322,
+      "latencyMs": 338,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -147,7 +147,7 @@
       "name": "Film & Show Search",
       "description": "Searching films, TV shows, people, and members.",
       "state": "operational",
-      "latencyMs": 154,
+      "latencyMs": 130,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -217,7 +217,7 @@
       "name": "Diary, Ratings & Lists",
       "description": "Logging watches, writing reviews, rating seasons, and managing lists.",
       "state": "operational",
-      "latencyMs": 131,
+      "latencyMs": 124,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -287,7 +287,7 @@
       "name": "Discovery",
       "description": "Recent releases, trending films, and popular TV shows.",
       "state": "operational",
-      "latencyMs": 127,
+      "latencyMs": 143,
       "uptimePercent": "16.67%",
       "history": [
         "unknown",
@@ -357,7 +357,7 @@
       "name": "Images & Posters",
       "description": "Loading film posters, custom artwork, and member profile photos.",
       "state": "operational",
-      "latencyMs": 137,
+      "latencyMs": 130,
       "uptimePercent": "100.0%",
       "history": [
         "unknown",
@@ -427,7 +427,7 @@
       "name": "Daily Games",
       "description": "Daily movie games including Out of Focus and Plot in 5.",
       "state": "operational",
-      "latencyMs": 347,
+      "latencyMs": 363,
       "uptimePercent": "33.33%",
       "history": [
         "unknown",
@@ -497,7 +497,7 @@
       "name": "Updates & Release Notes",
       "description": "Viewing release notes, new features, and fixes on updates.secondviewing.com.",
       "state": "operational",
-      "latencyMs": 178,
+      "latencyMs": 172,
       "uptimePercent": "83.33%",
       "history": [
         "unknown",
